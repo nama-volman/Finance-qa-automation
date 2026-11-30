@@ -8,48 +8,59 @@ from utilities.money import parse_amount_to_number
 
 class WalletsPage(BaseDummyPayPage):
 
+    # Create the page object from the Playwright page
     def __init__(self, page: Page) -> None:
         super().__init__(page)
 
+    # The Wallets title
     @property
     def wallets_title(self) -> Locator:
         return self.page_heading("Wallets")
 
+    # The 'Add wallet' button on the page
     @property
     def add_wallet_btn(self) -> Locator:
         return self.main_area.get_by_role("button", name="Add wallet")
 
+    # The 'Total balance' text
     @property
     def total_balance(self) -> Locator:
         return self.main_area.get_by_text("Total balance").first
 
     # ---------- Conversion preview ----------
 
+    # The Amount field
     @property
     def amount_input(self) -> Locator:
         return self.main_area.get_by_role("textbox", name="Amount")
 
+    # The From currency dropdown
     @property
     def from_select(self) -> Locator:
         return self.main_area.get_by_role("combobox", name="From")
 
+    # The To currency dropdown
     @property
     def to_select(self) -> Locator:
         return self.main_area.get_by_role("combobox", name="To")
 
+    # The Swap button
     @property
     def swap_btn(self) -> Locator:
         return self.main_area.get_by_role("button", name="Swap")
 
+    # The 'Converted amount' text
     @property
     def converted_amount(self) -> Locator:
         return self.main_area.get_by_text("Converted amount")
 
+    # The conversion result
     @property
     def conversion_result(self) -> Locator:
         # "£22.82"
         return self.page.get_by_test_id("conversion-result")
 
+    # The error under the Amount field
     @property
     def amount_error(self) -> Locator:
         # error under the Amount field, e.g. "Enter a valid positive number."
@@ -57,11 +68,13 @@ class WalletsPage(BaseDummyPayPage):
 
     # ---------- Wallet cards ----------
 
+    # All the wallet cards
     @property
     def wallet_cards(self) -> Locator:
         # כל כרטיסי הארנקים: data-testid="wallet-ILS", "wallet-EUR" ...
         return self.page.locator('[data-testid^="wallet-"]')
 
+    # The wallet card marked 'Preferred'
     @property
     def preferred_wallet_card(self) -> Locator:
         # the wallet card with the "Preferred" badge (data-testid="wallet-EUR")
@@ -69,57 +82,71 @@ class WalletsPage(BaseDummyPayPage):
 
     # ---------- Exchange rates card ----------
 
+    # The rate shown on the Wallets page between two currencies
     def rate(self, preferred: str, currency: str) -> Locator:
         # data-testid="rate-EUR-ILS" -> "3.672007"  (1 EUR = 3.672007 ILS)
         return self.page.get_by_test_id(f"rate-{preferred}-{currency}")
 
     # ---------- "Add a currency wallet" dialog ----------
 
+    # The dialog for adding a wallet
     @property
     def add_wallet_dialog(self) -> Locator:
         return self.page.get_by_role("dialog", name="Add a currency wallet")
 
+    # The Currency dropdown in the dialog
     @property
     def dialog_currency_select(self) -> Locator:
         return self.add_wallet_dialog.get_by_role("combobox", name="Currency")
 
+    # The Add button in the dialog
     @property
     def dialog_add_btn(self) -> Locator:
         return self.add_wallet_dialog.get_by_role("button", name="Add wallet")
 
+    # The Cancel button in the dialog
     @property
     def dialog_cancel_btn(self) -> Locator:
         return self.add_wallet_dialog.get_by_role("button", name="Cancel")
 
+    # The Close button in the dialog
     @property
     def dialog_close_btn(self) -> Locator:
         return self.add_wallet_dialog.get_by_role("button", name="Close")
 
     # ---------- Actions ----------
 
+    # Click 'Add wallet' on the page
     def click_add_wallet(self) -> None:
         self.add_wallet_btn.click()
 
+    # Click Cancel in the dialog
     def cancel_dialog(self) -> None:
         self.dialog_cancel_btn.click()
 
+    # Fill the Amount field
     def fill_amount(self, amount: str) -> None:
         self.amount_input.fill(amount)
 
+    # Choose the From currency
     def select_from(self, currency: str) -> None:
         self.select_option(self.from_select, currency)
 
+    # Choose the To currency
     def select_to(self, currency: str) -> None:
         self.select_option(self.to_select, currency)
 
+    # Click Swap
     def click_swap(self) -> None:
         self.swap_btn.click()
 
+    # Return the currencies of all the wallets
     def get_wallet_currencies(self) -> list[str]:
         # ["ILS", "EUR"] from data-testid="wallet-ILS", "wallet-EUR"
         return [card.get_attribute("data-testid").removeprefix("wallet-")
                 for card in self.wallet_cards.all()]
 
+    # Add a wallet in the given currency
     def add_wallet(self, currency: str) -> None:
         self.click_add_wallet()
         self.select_option(self.dialog_currency_select, currency)
@@ -133,6 +160,7 @@ class WalletsPage(BaseDummyPayPage):
 
     # ממלאת את מחשבון ההמרה (סכום, מטבע מקור, מטבע יעד)
     # ומחכה שתשובת השרת תוצג בדף, כדי שנקרא תוצאה עדכנית.
+    # Fill the calculator and wait for the updated result
     def convert(self, amount: float, from_currency: str, to_currency: str) -> None:
         """Fill the calculator and wait until it shows the new result."""
 
@@ -154,6 +182,7 @@ class WalletsPage(BaseDummyPayPage):
         converted = server_answer["receiving_amount_minor"] / 100   # 2282 -> 22.82
         self.wait_until_result_shows(converted)
 
+    # Return True if the calculator already has this amount and currencies
     def is_calculator_already_set(self, amount: float, from_currency: str, to_currency: str) -> bool:
         """True if the calculator already shows this amount, From and To."""
         self.wait_until_result_has_a_number()   # right after page load the result is empty
@@ -164,6 +193,7 @@ class WalletsPage(BaseDummyPayPage):
 
         return current_amount == amount and current_from == from_currency and current_to == to_currency
 
+    # Return True if the server response is for our amount and currencies
     def is_our_conversion_request(self, response, amount: float, from_currency: str, to_currency: str) -> bool:
         """True if this server response belongs to exactly our amount + currencies.
         (While we fill the form, the site may send requests for in-between states.)"""
@@ -175,9 +205,11 @@ class WalletsPage(BaseDummyPayPage):
                 and sent["p_from"] == from_currency
                 and sent["p_to"] == to_currency)
 
+    # Wait until the conversion result shows a number
     def wait_until_result_has_a_number(self) -> None:
         self.conversion_result.filter(has_text=re.compile(r"\d")).wait_for()
 
+    # Wait until the conversion result shows the given number
     def wait_until_result_shows(self, number: float) -> None:
         """Wait until the result shows this number, e.g. 1204.42 -> "₪1,204.42"."""
         text = f"{number:,.2f}"   # 1204.42 -> "1,204.42"
@@ -187,16 +219,19 @@ class WalletsPage(BaseDummyPayPage):
     # ---------- Read data (return values, no checks) ----------
 
     # מחזירה את המטבע המועדף מתוך כרטיס הארנק המסומן Preferred: "wallet-EUR" -> "EUR"
+    # Return the preferred currency code, e.g. "EUR"
     def get_preferred_currency(self) -> str:
         test_id = self.preferred_wallet_card.get_attribute("data-testid")   # "wallet-EUR"
         return test_id.removeprefix("wallet-")                              # "EUR"
 
     # מחזירה את התוצאה שהמחשבון מציג כמספר: "£22.82" -> 22.82
+    # Return the conversion result as a number
     def get_converted_amount(self) -> float:
         """The result shown by the calculator, as a number: "£22.82" -> 22.82"""
         return parse_amount_to_number(self.conversion_result.inner_text())
 
     # קוראת מהדף את השערים מהמטבע המועדף לכל אחד מהמטבעות האחרים
+    # Return the rates from the preferred currency to the given currencies
     def get_rates_from(self, preferred: str, currencies: list[str]) -> dict[str, float]:
         """
         Reads the rates from the preferred currency to each of the other currencies:

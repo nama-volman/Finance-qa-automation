@@ -5,6 +5,7 @@ from playwright.sync_api import expect
 from utilities.config import BANK_ACCOUNT_DETAILS
 
 
+# Check that the Bank Accounts page is displayed
 @pytest.mark.positive
 @pytest.mark.smoke
 def test_bank_accounts_page_is_displayed(bank_accounts_page):
@@ -13,6 +14,7 @@ def test_bank_accounts_page_is_displayed(bank_accounts_page):
     expect(bank_accounts_page.simulated_alert).to_be_visible()
 
 
+# Check that the add bank account dialog opens, and Cancel closes it
 @pytest.mark.positive
 @pytest.mark.navigation
 def test_add_bank_account_opens_and_cancel_closes_dialog(bank_accounts_page):
@@ -30,6 +32,7 @@ def test_add_bank_account_opens_and_cancel_closes_dialog(bank_accounts_page):
 
 # בדיקה: הוספת חשבון בנק עם פרטים תקינים - מופיעה הודעת הצלחה והחשבון מופיע ברשימה.
 # בסוף הטסט מוחק את החשבון שהוסיף, כדי לא להשאיר חשבונות בדיקה בחשבון.
+# Check that adding a valid bank account shows a success message and adds it to the list
 @pytest.mark.positive
 @pytest.mark.bankAccounts
 def test_add_bank_account_with_valid_details(bank_accounts_page):
@@ -60,6 +63,7 @@ def test_add_bank_account_with_valid_details(bank_accounts_page):
 
 
 # בדיקה: מספר חשבון קצר מ-4 ספרות או ארוך מ-20 ספרות - מופיעה הודעת שגיאה והחשבון לא נוסף
+# Check that an account number that is too short or too long shows an error
 @pytest.mark.negative
 @pytest.mark.bankAccounts
 @pytest.mark.parametrize("account_number", [
@@ -81,6 +85,7 @@ def test_add_bank_account_with_invalid_account_number(bank_accounts_page, accoun
 
 # בדיקה: מחיקת חשבון בנק - מופיעה הודעת "Bank account removed." והחשבון נעלם מהרשימה.
 # הטסט מוסיף חשבון בעצמו, כדי שתמיד יהיה מה למחוק, ומוחק אותו - כך החשבון נשאר נקי.
+# Check that deleting a bank account shows a message and removes it from the list
 @pytest.mark.positive
 @pytest.mark.bankAccounts
 def test_delete_bank_account(bank_accounts_page):
@@ -111,10 +116,12 @@ def test_delete_bank_account(bank_accounts_page):
 
 
 # בדיקה: אסור להוסיף פעמיים חשבון בנק זהה לחלוטין. האתר כן מאפשר - זה באג (BUG-02 ב-STD)
+# Check that the same bank account cannot be added twice (known bug: it can)
 @pytest.mark.negative
 @pytest.mark.bankAccounts
 @pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="BUG: the site allows adding the exact same bank account twice")
+                   reason="BUG: the site allows adding the exact same bank account twice" \
+                   " link: https://github.com/nama-volman/Finance-qa-automation/issues/16")
 def test_cannot_add_duplicate_bank_account(bank_accounts_page):
     details = BANK_ACCOUNT_DETAILS
     bank_name = details["bank_name"]

@@ -4,6 +4,7 @@ import pytest
 from playwright.sync_api import expect
 
 
+# Check that the Dashboard title is displayed
 @pytest.mark.positive
 @pytest.mark.smoke
 def test_show_deshbord(dashboard_page):
@@ -11,6 +12,7 @@ def test_show_deshbord(dashboard_page):
     expect(dashboard_page.dashboard_title).to_be_visible()
 
 
+# Check that the Dashboard sections are displayed
 @pytest.mark.positive
 @pytest.mark.smoke
 def test_dashboard_sections_are_displayed(dashboard_page):
@@ -22,6 +24,7 @@ def test_dashboard_sections_are_displayed(dashboard_page):
     expect(dashboard_page.exchange_rates_title).to_be_visible()
 
 
+# Check that 'Send money' opens the Send Money page
 @pytest.mark.positive
 @pytest.mark.navigation
 def test_send_money_button_opens_send_money_page(dashboard_page):
@@ -30,6 +33,7 @@ def test_send_money_button_opens_send_money_page(dashboard_page):
     expect(dashboard_page.page_heading("Send Money")).to_be_visible()
 
 
+# Check that the transactions link opens Transaction History
 @pytest.mark.positive
 @pytest.mark.navigation
 def test_view_all_transactions_opens_history_page(dashboard_page):
@@ -38,6 +42,7 @@ def test_view_all_transactions_opens_history_page(dashboard_page):
     expect(dashboard_page.page_heading("Transaction History")).to_be_visible()
 
 
+# Check that the notifications link opens Notifications
 @pytest.mark.positive
 @pytest.mark.navigation
 def test_view_all_notifications_opens_notifications_page(dashboard_page):
@@ -48,6 +53,7 @@ def test_view_all_notifications_opens_notifications_page(dashboard_page):
 
 # ==================== Total balance ====================
 # ** בפונקציה הפנימית בצענו הוספה של 1 לסכום של כלל הארנקים כדי לבדוק שבדיקת הסטייה לא מגזימה ואז מחקנו את זה כי זאת בדיקה פנימית שהפונקציה ממומשת נכון.
+# Check that the total balance equals all the wallets converted to the preferred currency
 @pytest.mark.positive
 @pytest.mark.dashboard
 def test_total_balance_equals_sum_of_wallets(dashboard_page):
@@ -71,6 +77,7 @@ def test_total_balance_equals_sum_of_wallets(dashboard_page):
     )
 
 
+# Check that the number of wallets matches the summary
 @pytest.mark.positive
 @pytest.mark.dashboard
 def test_wallet_count_matches_summary(dashboard_page):
@@ -78,6 +85,7 @@ def test_wallet_count_matches_summary(dashboard_page):
     assert dashboard_page.get_wallet_count_from_summary() == len(wallets)
 
 
+# Check that only one wallet is preferred and its currency matches the summary
 @pytest.mark.positive
 @pytest.mark.dashboard
 def test_preferred_wallet_matches_summary_currency(dashboard_page):

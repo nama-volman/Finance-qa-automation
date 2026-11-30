@@ -4,6 +4,7 @@ import pytest
 from playwright.sync_api import expect
 
 
+# Check that the Forgot Password page is displayed
 @pytest.mark.positive
 @pytest.mark.smoke
 def test_forgot_password_page_is_displayed(forgot_password_page):
@@ -13,6 +14,7 @@ def test_forgot_password_page_is_displayed(forgot_password_page):
     expect(forgot_password_page.back_to_sign_in_link).to_be_visible()
 
 
+# Check that 'Back to sign in' opens the Login page
 @pytest.mark.positive
 @pytest.mark.navigation
 def test_back_to_sign_in_returns_to_login(forgot_password_page):
@@ -21,6 +23,7 @@ def test_back_to_sign_in_returns_to_login(forgot_password_page):
 
 
 
+# Check that a valid email shows a confirmation message with that email
 @pytest.mark.positive
 @pytest.mark.login
 def test_valid_email_shows_confirmation_message(forgot_password_page):
@@ -33,6 +36,7 @@ def test_valid_email_shows_confirmation_message(forgot_password_page):
 
 
 
+# Check that an empty email shows an error
 @pytest.mark.negative
 @pytest.mark.login
 def test_empty_email_shows_error(forgot_password_page):
@@ -42,6 +46,7 @@ def test_empty_email_shows_error(forgot_password_page):
     expect(forgot_password_page.confirmation_alert).to_be_hidden()
 
 
+# Check that an invalid email shows an error
 @pytest.mark.negative
 @pytest.mark.login
 def test_invalid_email_format_shows_error(forgot_password_page):
