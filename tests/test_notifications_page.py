@@ -3,6 +3,7 @@ import pytest
 from playwright.sync_api import expect
 
 
+# Check that the Notifications page is displayed
 @pytest.mark.positive
 @pytest.mark.smoke
 def test_notifications_page_is_displayed(notifications_page):
@@ -12,6 +13,7 @@ def test_notifications_page_is_displayed(notifications_page):
     expect(notifications_page.unread_radio).to_be_visible()
 
 
+# Check switching between All and Unread
 @pytest.mark.positive
 @pytest.mark.navigation
 def test_switch_between_all_and_unread(notifications_page):
@@ -24,6 +26,7 @@ def test_switch_between_all_and_unread(notifications_page):
     
 # בדיקה: יש הודעות שלא נקראו -> Mark read על אחת, והרשימה של Unread קטנה ב-1.
 #        אין הודעות שלא נקראו -> מופיע "You're all caught up" ואין כפתור Mark read.
+# Check that marking one notification as read removes it from Unread, or that Unread is empty
 @pytest.mark.positive
 @pytest.mark.notifications
 def test_mark_one_notification_as_read(notifications_page):
@@ -47,6 +50,7 @@ def test_mark_one_notification_as_read(notifications_page):
 
     # בדיקה: יש הודעות שלא נקראו -> Mark all as read, ורשימת Unread מתרוקנת.
 #        אין הודעות שלא נקראו -> מופיע "You're all caught up".
+# Check that 'Mark all as read' empties Unread, or that it is already empty
 @pytest.mark.positive
 @pytest.mark.notifications
 def test_mark_all_as_read(notifications_page):

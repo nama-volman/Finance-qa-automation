@@ -4,6 +4,7 @@ import re
 CURRENCIES = ["ILS", "USD", "EUR", "GBP"]
 
 
+# Convert a money text to a number
 def parse_amount_to_number(text: str) -> float:
     """
     Turns a money text from the site into a number.
@@ -22,6 +23,7 @@ def parse_amount_to_number(text: str) -> float:
 
 # ממירה סכום בין המטבע המועדף למטבע אחר, לפי השערים מהמטבע המועדף.
 # מהמועדף - כופלים בשער. אל המועדף - מחלקים בשער.
+# Calculate a conversion between the preferred currency and another one
 def convert_with_preferred(amount: float, from_currency: str, to_currency: str,
                            preferred: str, rates: dict[str, float]) -> float:
     """

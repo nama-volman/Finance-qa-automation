@@ -49,9 +49,9 @@ JOURNEY = [
         ("test_send_money_page", "Send money (UI)",
          "Recipient step opens, Continue moves to the amount step and Back returns."),
         ("test_send_money_api", "Send money (API)",
-         "A real transfer through the backend: balances, history, notification and the dashboard Total balance all update."),
+         "A real transfer through the backend: balances, history, notification and the dashboard Total balance all update. A used quote cannot be executed again."),
         ("test_transaction_history_page", "Transaction history",
-         "Date, currency and type filters narrow the list; details open on click; Clear bug documented."),
+         "Date, currency and type filters narrow the list; details open on click; Clear and future-date bugs documented."),
     ]),
     ("Payment methods", [
         ("test_payment_cards_page", "Payment cards",
@@ -86,6 +86,7 @@ AREAS = ["smoke", "navigation", "login", "dashboard", "wallets", "historyFilters
 # ---------------------------------------------------------------------------
 # Data
 # ---------------------------------------------------------------------------
+# Read the pytest markers of each test from the source files
 def read_markers() -> dict:
     """module -> {test function name -> set of pytest.mark names} (read from the source)."""
     result = {}
@@ -104,6 +105,7 @@ def read_markers() -> dict:
     return result
 
 
+# Convert a raw test name to a readable name and its parameters
 def pretty_name(raw: str) -> tuple[str, str]:
     """'test_convert_to_preferred_currency[chromium-EUR]' -> ('Convert to preferred currency', 'EUR')."""
     base, _, params = raw.partition("[")
@@ -112,6 +114,7 @@ def pretty_name(raw: str) -> tuple[str, str]:
     return text[:1].upper() + text[1:], params
 
 
+# Read the test results from the XML file
 def load_results(xml_path: Path) -> dict:
     tree = ET.parse(xml_path)
     suite = tree.getroot()
@@ -149,6 +152,7 @@ def load_results(xml_path: Path) -> dict:
     }
 
 
+# Return the installed version of a package
 def version(pkg: str) -> str:
     try:
         return metadata.version(pkg)
@@ -159,6 +163,7 @@ def version(pkg: str) -> str:
 # ---------------------------------------------------------------------------
 # SVG helpers (all colours come from CSS tokens so both themes work)
 # ---------------------------------------------------------------------------
+# Draw the results donut chart
 def donut(counts: Counter, total: int) -> str:
     r, c = 52, 2 * 3.14159265 * 52
     parts, offset = [], 0.0
@@ -183,6 +188,7 @@ def donut(counts: Counter, total: int) -> str:
     )
 
 
+# Draw a bar for each area, split into positive and negative tests
 def marker_bars(tests: list) -> str:
     """One bar per area marker, split into positive and negative tests."""
     by_area = defaultdict(Counter)
@@ -210,6 +216,7 @@ def marker_bars(tests: list) -> str:
             f'aria-label="Tests per area marker, positive and negative">{"".join(rows)}</svg>')
 
 
+# Draw a bar comparing positive and negative tests
 def kind_split(tests: list) -> str:
     """One 100% bar: positive vs negative tests (from the first pytest marker)."""
     c = Counter(t["kind"] for t in tests)
@@ -224,6 +231,7 @@ def kind_split(tests: list) -> str:
     )
 
 
+# Draw a bar chart of the run time of each module
 def duration_bars(module_stats: list) -> str:
     max_t = max((m["time"] for m in module_stats), default=1) or 1
     label_w, bar_w, row_h = 160, 260, 24
@@ -245,6 +253,7 @@ def duration_bars(module_stats: list) -> str:
 STATUS_LABEL = {"passed": "Passed", "failed": "Failed", "xfail": "Known bug", "skipped": "Skipped"}
 
 
+# Build the HTML report
 def build_html(data: dict, standalone: bool = True) -> str:
     tests = data["tests"]
     total = len(tests)
@@ -269,7 +278,7 @@ def build_html(data: dict, standalone: bool = True) -> str:
                 f'<span class="seg-{s}" style="flex:{c[s]}"></span>'
                 for s in ("passed", "xfail", "failed", "skipped") if c[s]
             )
-            note = f'<span class="chip chip-xfail">{c["xfail"]} known bug</span>' if c["xfail"] else ""
+            note = f'<span class="chip chip-xfail">{c["xfail"]} known bug{"s" if c["xfail"] > 1 else ""}</span>' if c["xfail"] else ""
             if c["failed"]:
                 note += f'<span class="chip chip-failed">{c["failed"]} failed</span>'
             if c["skipped"]:
@@ -402,7 +411,7 @@ def build_html(data: dict, standalone: bool = True) -> str:
     </div>
     <p class="sub">The UI tests check what the user sees. This flow checks that the money really moves:
       two real accounts, one transfer, and every side effect confirmed in the backend.
-      Negative cases cover sending to yourself, an unknown or malformed email, and insufficient funds.</p>
+      Negative cases cover sending to yourself, an unknown or malformed email, insufficient funds, and executing the same quote twice.</p>
     <ol class="steps">{api_html}</ol>
   </section>
 
@@ -603,6 +612,7 @@ td em{font-style:normal;font-family:var(--f-mono);font-size:.78rem;color:var(--m
 """
 
 
+# Create the report file from the test results
 def main() -> None:
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     xml_path = Path(args[0]) if args else DEFAULT_XML

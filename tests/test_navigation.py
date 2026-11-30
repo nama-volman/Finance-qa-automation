@@ -7,6 +7,7 @@ from utilities.config import EMAIL_YAEL
 from utilities.navbar_options import NAV_PAGES_0PTIONS
 
 
+# Check that each sidebar link opens the correct page
 @pytest.mark.positive
 @pytest.mark.navigation
 @pytest.mark.parametrize("menu_item", NAV_PAGES_0PTIONS.keys())
@@ -17,6 +18,7 @@ def test_sidebar_link_opens_correct_page(logged_in, menu_item):
 
 # בדיקה: לחיצה על כפתור החשבון (בתחתית הסרגל) פותחת תפריט
 # עם המייל של המשתמשת, ועם האפשרויות Profile & Settings ו-Sign out
+# Check that the account menu shows the email and its options
 @pytest.mark.positive
 @pytest.mark.navigation
 def test_account_menu_opens_with_options(logged_in):
@@ -29,6 +31,7 @@ def test_account_menu_opens_with_options(logged_in):
 
 
 # בדיקה: לחיצה על Profile & Settings בתפריט מעבירה לדף ההגדרות
+# Check that the account menu opens Profile & Settings
 @pytest.mark.positive
 @pytest.mark.navigation
 def test_account_menu_opens_profile_settings(logged_in):

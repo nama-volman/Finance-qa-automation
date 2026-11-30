@@ -5,6 +5,7 @@ from playwright.sync_api import expect
 from utilities.config import CARD_DETAILS
 
 
+# Check that the Payment Cards page is displayed
 @pytest.mark.positive
 @pytest.mark.smoke
 def test_payment_cards_page_is_displayed(payment_cards_page):
@@ -13,6 +14,7 @@ def test_payment_cards_page_is_displayed(payment_cards_page):
     expect(payment_cards_page.simulated_alert).to_be_visible()
 
 
+# Check that the add card dialog opens, and Cancel closes it
 @pytest.mark.positive
 @pytest.mark.navigation
 def test_add_card_opens_and_cancel_closes_dialog(payment_cards_page):
@@ -26,6 +28,7 @@ def test_add_card_opens_and_cancel_closes_dialog(payment_cards_page):
     payment_cards_page.cancel_dialog()
     expect(payment_cards_page.add_card_dialog).to_be_hidden()
 
+# Check that adding a valid card shows a success message and adds it to the list
 @pytest.mark.positive
 @pytest.mark.cards
 def test_add_new_card_with_valid_details(payment_cards_page):
@@ -54,6 +57,7 @@ def test_add_new_card_with_valid_details(payment_cards_page):
             expect(payment_cards_page.card_items).to_have_count(cards_before)
 
 
+# Check that an invalid card number shows an error
 @pytest.mark.negative
 @pytest.mark.cards
 def test_add_new_card_with_invalid_card_number(payment_cards_page):
@@ -62,6 +66,7 @@ def test_add_new_card_with_invalid_card_number(payment_cards_page):
 
 
 
+# Check that an expired card shows an error
 @pytest.mark.negative
 @pytest.mark.cards
 def test_add_new_card_with_invalid_expiry_date(payment_cards_page):
@@ -70,6 +75,7 @@ def test_add_new_card_with_invalid_expiry_date(payment_cards_page):
 
 
 # בדיקה: מחיקת כרטיס לפי 3 הפרטים - נשאר כרטיס תואם אחד פחות
+# Check that deleting a card shows a message and removes it from the list
 @pytest.mark.positive
 @pytest.mark.cards
 def test_delete_card(payment_cards_page):
@@ -100,10 +106,12 @@ def test_delete_card(payment_cards_page):
 
 
 # בדיקה: אסור להוסיף פעמיים כרטיס זהה לחלוטין. האתר כן מאפשר - זה באג (מתועד ב-STD)
+# Check that the same card cannot be added twice (known bug: it can)
 @pytest.mark.negative
 @pytest.mark.cards
 @pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="BUG: the site allows adding the exact same card twice")
+                   reason="BUG: the site allows adding the exact same card twice" \
+                   "link: https://github.com/nama-volman/Finance-qa-automation/issues/14")
 def test_cannot_add_duplicate_card(payment_cards_page):
     last4 = CARD_DETAILS["valid_card_number"][-4:]
     holder = CARD_DETAILS["cardholder_name"]

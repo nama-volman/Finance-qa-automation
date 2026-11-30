@@ -15,6 +15,7 @@ from utilities.config import (
 )
 
 
+# Check that login with valid details opens the Dashboard
 @pytest.mark.positive
 @pytest.mark.login
 def test_login_to_finance_site(page: Page):
@@ -29,6 +30,7 @@ def test_login_to_finance_site(page: Page):
     expect(loginPage.dashboard_title).to_be_visible()
 
 
+# Check that the Login page elements are displayed
 @pytest.mark.positive
 @pytest.mark.smoke
 def test_login_page_elements_are_displayed(login_page):
@@ -40,6 +42,7 @@ def test_login_page_elements_are_displayed(login_page):
     expect(login_page.create_account_link).to_be_visible()
 
 
+# Check that 'Forgot password?' opens the Forgot Password page
 @pytest.mark.positive
 @pytest.mark.navigation
 def test_forgot_password_link_opens_forgot_password_page(login_page):
@@ -47,6 +50,7 @@ def test_forgot_password_link_opens_forgot_password_page(login_page):
     expect(login_page.page).to_have_url(re.compile(r"/forgot-password$"))
 
 
+# Check that 'Create an account' opens the register page
 @pytest.mark.positive
 @pytest.mark.navigation
 def test_create_account_link_opens_register_page(login_page):
@@ -55,6 +59,7 @@ def test_create_account_link_opens_register_page(login_page):
 
 
 
+# Check that the second user can log in
 @pytest.mark.positive
 @pytest.mark.login
 def test_login_with_second_user(login_page):
@@ -63,6 +68,7 @@ def test_login_with_second_user(login_page):
     expect(login_page.dashboard_title).to_be_visible()
 
 
+# Check that a user who is not logged in is sent to the Login page
 @pytest.mark.negative
 @pytest.mark.login
 def test_logged_out_user_is_redirected_to_login(page: Page):
@@ -71,6 +77,7 @@ def test_logged_out_user_is_redirected_to_login(page: Page):
 
 
 
+# Check that empty fields show both errors
 @pytest.mark.negative
 @pytest.mark.login
 def test_login_with_empty_fields_shows_both_errors(login_page):
@@ -82,6 +89,7 @@ def test_login_with_empty_fields_shows_both_errors(login_page):
     expect(login_page.page).to_have_url(re.compile(r"/login$"))
 
 
+# Check that an invalid email shows only the email error
 @pytest.mark.negative
 @pytest.mark.login
 def test_login_with_invalid_email_format(login_page):
@@ -91,6 +99,7 @@ def test_login_with_invalid_email_format(login_page):
     expect(login_page.page).to_have_url(re.compile(r"/login$"))
 
 
+# Check that a missing password shows only the password error
 @pytest.mark.negative
 @pytest.mark.login
 def test_login_without_password(login_page):
@@ -100,6 +109,7 @@ def test_login_without_password(login_page):
     expect(login_page.page).to_have_url(re.compile(r"/login$"))
 
 
+# Check that a wrong password shows an error and stays on the Login page
 @pytest.mark.negative
 @pytest.mark.login
 def test_login_with_wrong_password(login_page):
@@ -109,6 +119,7 @@ def test_login_with_wrong_password(login_page):
     expect(login_page.dashboard_title).to_be_hidden()
 
 
+# Check that an unregistered email shows an error and stays on the Login page
 @pytest.mark.negative
 @pytest.mark.login
 def test_login_with_unregistered_email(login_page):

@@ -10,6 +10,7 @@ from utilities.config import EMAIL_YAEL, PROFILE_DETAILS
 from utilities.money import CURRENCIES
 
 
+# Check that the Profile & Settings page is displayed
 @pytest.mark.positive
 @pytest.mark.smoke
 def test_profile_settings_page_is_displayed(profile_settings_page):
@@ -25,6 +26,7 @@ def test_profile_settings_page_is_displayed(profile_settings_page):
 # בדיקה: מילוי שם תקין - מופיעה הודעת הצלחה והשם החדש מוצג בפרופיל.
 # מוסיפים לשם את השעה (עם שניות), כי כפתור Save לא פעיל כשהשם לא השתנה מההרצה הקודמת.
 # שעה תמיד שונה מההרצה הקודמת, בניגוד למספר אקראי שיכול לחזור על עצמו.
+# Check that saving a valid name shows a message and displays the new name
 @pytest.mark.positive
 @pytest.mark.profile
 def test_change_display_name_valid(profile_settings_page):
@@ -36,6 +38,7 @@ def test_change_display_name_valid(profile_settings_page):
 
 
 # בדיקה: מילוי שם קצר מ-2 תווים או ארוך מ-50 תווים - מופיעה הודעת שגיאה
+# Check that a name that is too short or too long shows the matching error
 @pytest.mark.negative
 @pytest.mark.profile
 @pytest.mark.parametrize("invalid_name, error_message", [
@@ -50,6 +53,7 @@ def test_change_display_name_invalid(profile_settings_page, invalid_name, error_
 
 # בדיקה: בחירת מטבע מועדף אחר (מוגרל מבין 3 המטבעות שאינם מועדפים כרגע).
 # אחרי השינוי עוברים לדשבורד ומוודאים שהסכום הכולל מוצג במטבע החדש ("shown in GBP").
+# Check that a new preferred currency is saved and shown on the Dashboard
 @pytest.mark.positive
 @pytest.mark.profile
 def test_change_preferred_currency(profile_settings_page):

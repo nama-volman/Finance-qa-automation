@@ -11,6 +11,7 @@ from utilities.config import (
 from utilities.money import CURRENCIES, convert_with_preferred
 
 
+# Check that the Wallets page is displayed
 @pytest.mark.positive
 @pytest.mark.smoke
 def test_wallets_page_is_displayed(wallets_page):
@@ -29,6 +30,7 @@ MAX_WALLETS = len(CURRENCIES)
 
 # בדיקה: כשיש פחות מ-4 ארנקים, הכפתור לחיץ והחלון נפתח ונסגר.
 # אם כבר יש 4 ארנקים - הטסט מדולג (את המצב הזה בודק הטסט השלילי).
+# Check that the add wallet dialog opens and Cancel closes it (skipped at 4 wallets)
 @pytest.mark.positive
 @pytest.mark.navigation
 def test_add_wallet_opens_and_cancel_closes_dialog(wallets_page):
@@ -47,6 +49,7 @@ def test_add_wallet_opens_and_cancel_closes_dialog(wallets_page):
 
 # בדיקה: יש 4 ארנקים -> הכפתור Add wallet לא לחיץ.
 #        יש פחות מ-4   -> מוסיפים ארנק במטבע שעוד לא קיים, ובודקים שהוא נוסף.
+# Check that a new wallet is added, or that the button is disabled at 4 wallets
 @pytest.mark.positive
 @pytest.mark.wallets
 def test_add_wallet(wallets_page):
@@ -79,6 +82,7 @@ def test_add_wallet(wallets_page):
 
 # השלבים המשותפים לשני הכיוונים: קוראת שערים, ממירה סכום אקראי במחשבון,
 # ומשווה את התוצאה באתר לחישוב שלנו (סטייה של עד סנט)
+# Convert a random amount and compare the site's result to our calculation
 def check_conversion(wallets_page, preferred, from_currency, to_currency):
     """Shared steps for both directions."""
     # Arrange - read the rates from the preferred currency, pick a random amount
@@ -99,6 +103,7 @@ def check_conversion(wallets_page, preferred, from_currency, to_currency):
 
 
 # בדיקה: המרה מהמטבע המועדף לכל אחד מ-3 המטבעות האחרים
+# Check conversion from the preferred currency to each other currency
 @pytest.mark.positive
 @pytest.mark.wallets
 @pytest.mark.parametrize("other_currency", CURRENCIES)
@@ -110,6 +115,7 @@ def test_convert_from_preferred_currency(wallets_page, other_currency):
 
 
 # בדיקה: המרה מכל אחד מ-3 המטבעות האחרים אל המטבע המועדף
+# Check conversion from each other currency to the preferred one
 @pytest.mark.positive
 @pytest.mark.wallets
 @pytest.mark.parametrize("other_currency", CURRENCIES)
@@ -123,6 +129,7 @@ def test_convert_to_preferred_currency(wallets_page, other_currency):
 # ==================== Conversion calculator - negative ====================
 
 # בדיקה שלילית: הכנסת ערך שאינו מספר (אותיות) - מופיעה הודעת שגיאה ואין תוצאה
+# Check that a non-numeric amount shows an error and no result
 @pytest.mark.negative
 @pytest.mark.wallets
 def test_amount_not_a_number_shows_error(wallets_page):
@@ -134,6 +141,7 @@ def test_amount_not_a_number_shows_error(wallets_page):
 
 
 # בדיקה שלילית: מספר עם יותר מ-2 ספרות אחרי הנקודה - מופיעה הודעת שגיאה ואין תוצאה
+# Check that an amount with more than 2 decimals shows an error and no result
 @pytest.mark.negative
 @pytest.mark.wallets
 def test_amount_with_more_than_2_decimals_shows_error(wallets_page):
